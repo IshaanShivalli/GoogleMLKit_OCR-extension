@@ -1,4 +1,4 @@
-# ClassNoteTools – ML Kit OCR Extension for MIT App Inventor
+# GoogleMLKitOCR – ML Kit OCR Extension for MIT App Inventor
 
 An offline, on-device Optical Character Recognition (OCR) extension for **MIT App Inventor 2**, powered by **Google ML Kit Text Recognition v2 (Latin script)** and built with **Rush 2.1.2**.
 
@@ -8,7 +8,7 @@ No cloud APIs, no internet connection, and no paid services required.
 
 ## Key Features
 
-- **100% On-Device OCR:** Uses `com.google.mlkit:text-recognition:16.0.1` (bundled Latin script model).
+- **100% On-Device OCR:** Uses `com.google.android.gms:play-services-mlkit-text-recognition:19.0.2` (Google Play services Latin script model).
 - **Asynchronous Execution:** Loads images and runs ML Kit off the UI thread so your app stays responsive.
 - **Robust Image Loading:** Supports plain file paths, `file://` URIs, `content://` URIs (via `ContentResolver`), Camera component outputs, and ImagePicker/gallery outputs.
 - **EXIF Orientation & Memory Safety:** Automatically rotates images according to EXIF metadata, downsamples oversized images (max dimension `2048px`) to prevent out-of-memory crashes, closes all streams, and recycles bitmaps promptly.
@@ -23,11 +23,7 @@ Configured in `rush.yml`:
 
 ```yaml
 dependencies:
-- com.google.mlkit:text-recognition:16.0.1
-
-libraries:
-  com.google.mlkit:text-recognition: shared
-  com.google.mlkit:text-recognition-bundled-common: shared
+- com.google.android.gms:play-services-mlkit-text-recognition:19.0.2
 ```
 
 > **Important:** Because this extension ships Android AARs (native libraries and bundled model assets), **you must test it in a compiled Android APK** (Build → Android App (.apk)). The MIT AI2 Companion app cannot load extensions that ship AARs.
@@ -38,8 +34,8 @@ libraries:
 
 1. In MIT App Inventor, open your project.
 2. In the **Palette** on the left, scroll to **Extension** → click **Import extension**.
-3. Select the generated `.aix` file from `out/com.ishaan.classnoteocr.aix`.
-4. Drag **ClassNoteTools** from the Extension palette onto your Screen (it is a non-visible component).
+3. Select the generated `.aix` file from `out/com.ishaan.mlkitocr.aix`.
+4. Drag **GoogleMLKitOCR** from the Extension palette onto your Screen (it is a non-visible component).
 
 ---
 
@@ -106,32 +102,32 @@ When Button_Scan.Click
     call Camera1.TakePicture
 
 When Camera1.AfterPicture(image)
-    call ClassNoteTools1.RecognizeTextFromCamera(image)
+    call GoogleMLKitOCR1.RecognizeTextFromCamera(image)
 ```
 
 ### Gallery / ImagePicker Integration
 
 ```text
 When ImagePicker1.AfterPicking
-    call ClassNoteTools1.RecognizeTextFromGallery(ImagePicker1.Selection)
+    call GoogleMLKitOCR1.RecognizeTextFromGallery(ImagePicker1.Selection)
 ```
 
 ### Handling OCR Events
 
 ```text
-When ClassNoteTools1.OnOCRStarted
+When GoogleMLKitOCR1.OnOCRStarted
     set Label_Status.Text to "Reading image..."
 
-When ClassNoteTools1.OnRecognitionProgress(status)
+When GoogleMLKitOCR1.OnRecognitionProgress(status)
     set Label_Status.Text to status
 
-When ClassNoteTools1.OnTextRecognized(fullText)
+When GoogleMLKitOCR1.OnTextRecognized(fullText)
     set TextBox_Result.Text to fullText
 
-When ClassNoteTools1.OnOCRCompleted(fullText, processingTime)
+When GoogleMLKitOCR1.OnOCRCompleted(fullText, processingTime)
     set Label_Status.Text to join("Done in ", processingTime, " ms")
 
-When ClassNoteTools1.OnOCRFailed(errorCode, errorMessage)
+When GoogleMLKitOCR1.OnOCRFailed(errorCode, errorMessage)
     set Label_Status.Text to join(errorCode, ": ", errorMessage)
 ```
 
@@ -167,19 +163,6 @@ When ClassNoteTools1.OnOCRFailed(errorCode, errorMessage)
 }
 ```
 
----
-
-## Build Instructions
-
-```powershell
-cd "C:\Users\Admin\Documents\ClassNoteSaathi Extension\ClassNoteOCR"
-rush deps sync
-rush build
-```
-
-The built extension is written to `out/com.ishaan.classnoteocr.aix` and generated block documentation to `out/com.ishaan.classnoteocr.md`.
-
----
 
 ## Troubleshooting
 
