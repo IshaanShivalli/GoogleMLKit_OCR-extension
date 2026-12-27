@@ -10,7 +10,7 @@ No cloud APIs, no internet connection, and no paid services required.
 
 - **100% On-Device OCR:** Uses `com.google.android.gms:play-services-mlkit-text-recognition:19.0.2` (Google Play services Latin script model).
 - **Asynchronous Execution:** Loads images and runs ML Kit off the UI thread so your app stays responsive.
-- **Robust Image Loading:** Supports plain file paths, `file://` URIs, `content://` URIs (via `ContentResolver`), Camera component outputs, and ImagePicker/gallery outputs.
+- **Robust Image Loading:** Supports plain file paths, app assets (`//filename.png` and `file:///android_asset/filename.png`), `file://` URIs, `content://` URIs (via `ContentResolver`), Camera component outputs, and ImagePicker/gallery outputs.
 - **EXIF Orientation & Memory Safety:** Automatically rotates images according to EXIF metadata, downsamples oversized images (max dimension `2048px`) to prevent out-of-memory crashes, closes all streams, and recycles bitmaps promptly.
 - **Structured JSON Output:** Preserves the ML Kit `Text → TextBlock → Line → Element` hierarchy with bounding boxes (no fabricated confidence scores).
 - **Safe Lifecycle & Concurrency:** Prevents overlapping requests, guarantees a single completion callback per request, defers recognizer closing until in-flight inference finishes, and cleans up on screen destroy.
@@ -57,7 +57,7 @@ dependencies:
 | Method | Parameters | Return | Description |
 |---|---|---|---|
 | `RecognizeText` | `imagePath` (Text) | — | Runs OCR on a file path or URI. |
-| `RecognizeTextFromUri` | `imageUri` (Text) | — | Runs OCR on an Android `content://` URI. |
+| `RecognizeTextFromUri` | `imageUri` (Text) | — | Runs OCR on an Android `content://` URI, `file://` URI, or app asset path (`file:///android_asset/...` or `//...`). |
 | `RecognizeTextFromCamera` | `imagePath` (Text) | — | Runs OCR on a camera-captured image path. |
 | `RecognizeTextFromGallery` | `imagePath` (Text) | — | Runs OCR on a gallery-selected file path or `content://` URI. |
 | `GetLastRecognizedText` | — | Text | Returns the full extracted text. |
@@ -110,6 +110,20 @@ When Camera1.AfterPicture(image)
 ```text
 When ImagePicker1.AfterPicking
     call GoogleMLKitOCR1.RecognizeTextFromGallery(ImagePicker1.Selection)
+```
+
+### Asset Image Integration
+
+```text
+When Button_Scan.Click
+    call GoogleMLKitOCR1.RecognizeTextFromUri(File1.MakeFullPath(FileScope.Asset, "ChessMoves1.png"))
+```
+
+You can also pass the App Inventor asset shorthand directly:
+
+```text
+When Button_Scan.Click
+    call GoogleMLKitOCR1.RecognizeText("//ChessMoves1.png")
 ```
 
 ### Handling OCR Events
