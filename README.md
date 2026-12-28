@@ -13,6 +13,8 @@ No cloud APIs, no internet connection, and no paid services required.
 - **Robust Image Loading:** Supports plain file paths, app assets (`//filename.png` and `file:///android_asset/filename.png`), `file://` URIs, `content://` URIs (via `ContentResolver`), Camera component outputs, and ImagePicker/gallery outputs.
 - **EXIF Orientation & Memory Safety:** Automatically rotates images according to EXIF metadata, downsamples oversized images (max dimension `2048px`) to prevent out-of-memory crashes, closes all streams, and recycles bitmaps promptly.
 - **Structured JSON Output:** Preserves the ML Kit `Text → TextBlock → Line → Element` hierarchy with bounding boxes (no fabricated confidence scores).
+- **Line Filtering:** Post‑process recognized lines to remove very short/long lines and merge nearby ones, smoothing out detection randomness.
+- **Recognizer Mode Control:** Switch between `ACCURATE` and `FAST` ML Kit text‑recognition presets.
 - **Safe Lifecycle & Concurrency:** Prevents overlapping requests, guarantees a single completion callback per request, defers recognizer closing until in-flight inference finishes, and cleans up on screen destroy.
 
 ---
@@ -35,13 +37,13 @@ dependencies:
 1. In MIT App Inventor, open your project.
 2. In the **Palette** on the left, scroll to **Extension** → click **Import extension**.
 3. Select the generated `.aix` file from `out/com.ishaan.mlkitocr.aix`.
-4. Drag **GoogleMLKitOCR** from the Extension palette onto your Screen (it is a non-visible component).
+4. Drag **GoogleMLKitOCR** from the Extension palette onto your Screen (it is a non‑visible component).
 
 ---
 
 ## Blocks Reference
 
-### Properties (Read-Only)
+### Properties (Read‑Only)
 
 | Property | Type | Description |
 |---|---|---|
@@ -58,15 +60,17 @@ dependencies:
 |---|---|---|---|
 | `RecognizeText` | `imagePath` (Text) | — | Runs OCR on a file path or URI. |
 | `RecognizeTextFromUri` | `imageUri` (Text) | — | Runs OCR on an Android `content://` URI, `file://` URI, or app asset path (`file:///android_asset/...` or `//...`). |
-| `RecognizeTextFromCamera` | `imagePath` (Text) | — | Runs OCR on a camera-captured image path. |
-| `RecognizeTextFromGallery` | `imagePath` (Text) | — | Runs OCR on a gallery-selected file path or `content://` URI. |
+| `RecognizeTextFromCamera` | `imagePath` (Text) | — | Runs OCR on a camera‑captured image path. |
+| `RecognizeTextFromGallery` | `imagePath` (Text) | — | Runs OCR on a gallery‑selected file path or `content://` URI. |
 | `GetLastRecognizedText` | — | Text | Returns the full extracted text. |
 | `GetRecognizedLines` | — | Text (JSON Array) | Returns individual lines as a JSON array of strings. |
 | `GetRecognizedBlocks` | — | Text (JSON Array) | Returns structured text blocks (with lines, elements, and bounding boxes). |
 | `GetRecognitionResultJSON` | — | Text (JSON Object) | Returns the complete recognition result JSON. |
-| `CancelRecognition` | — | — | Requests cancellation of an in-progress OCR operation. |
+| `CancelRecognition` | — | — | Requests cancellation of an in‑progress OCR operation. |
 | `ClearResults` | — | — | Clears stored text, JSON results, counts, and error state. |
 | `ReleaseResources` | — | — | Closes the ML Kit recognizer and releases resources safely. |
+| `SetTextRecognizerOptions` | `mode` (Text) | — | Sets the ML Kit text recognizer mode: `accurate` (more stable line boundaries) or `fast` (faster processing). |
+| `FilterLines` | `minLineLength` (Number), `maxLineLength` (Number), `mergeThreshold` (Number) | — | Filters the most‑recent recognized lines: discards lines shorter than `minLineLength` or longer than `maxLineLength`, and merges lines within `mergeThreshold` pixels. |
 
 ### Events
 
@@ -126,6 +130,21 @@ When Button_Scan.Click
     call GoogleMLKitOCR1.RecognizeText("//ChessMoves1.png")
 ```
 
+### Setting Recognizer Mode
+
+```text
+When Button_SetMode.Click
+    call GoogleMLKitOCR1.SetTextRecognizerOptions("accurate")
+```
+
+### Filtering Lines
+
+```text
+; Remove lines shorter than 20px or longer than 500px, merge lines within 10px
+When Button_FilterLines.Click
+    call GoogleMLKitOCR1.FilterLines(20, 500, 10)
+```
+
 ### Handling OCR Events
 
 ```text
@@ -181,7 +200,7 @@ When GoogleMLKitOCR1.OnOCRFailed(errorCode, errorMessage)
 ## Troubleshooting
 
 1. **Extension doesn't work in MIT AI2 Companion:**  
-   Expected behavior for AAR-based extensions. Build and install the `.apk` to test.
+   Expected behavior for AAR‑based extensions. Build and install the `.apk` to test.
 2. **`IMAGE_NOT_FOUND` or `INVALID_IMAGE_URI`:**  
    Ensure the path returned by `Camera1.AfterPicture` or `ImagePicker1.Selection` is passed directly without modifying it.
 3. **`OCR_PROCESSING_FAILED` (request already in progress):**  

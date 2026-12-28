@@ -112,6 +112,24 @@ Clears all previously stored OCR results and error state.
 
 Releases the OCR recognizer and associated resources safely.
 
+### SetTextRecognizerOptions(mode)
+
+Sets the ML Kit text recognizer mode.
+
+| Parameter | Type |
+|---|---|
+| mode | text |
+
+### FilterLines(minLineLength, maxLineLength, mergeThreshold)
+
+Filters the recognized lines to remove very short/long lines and merge nearby ones.
+
+| Parameter | Type |
+|---|---|
+| minLineLength | number |
+| maxLineLength | number |
+| mergeThreshold | number |
+
 ## Properties
 
 ### IsProcessing
