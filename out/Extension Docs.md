@@ -114,7 +114,7 @@ Releases the OCR recognizer and associated resources safely.
 
 ### SetTextRecognizerOptions(mode)
 
-Sets the ML Kit text recognizer mode.
+Retained for compatibility. ML Kit Text Recognition v2 (Latin) uses a single default on-device model, so this setting does not change recognition behavior.
 
 | Parameter | Type |
 |---|---|
@@ -122,7 +122,7 @@ Sets the ML Kit text recognizer mode.
 
 ### FilterLines(minLineLength, maxLineLength, mergeThreshold)
 
-Filters the recognized lines to remove very short/long lines and merge nearby ones.
+Run AFTER OnOCRCompleted. Filters and optionally merges lines from the last OCR result. minLineLength and maxLineLength are in CHARACTERS (0 = no limit). mergeThreshold is vertical distance in PIXELS to merge nearby lines onto the same row (0 = no merging). Updates LastRecognizedText, GetRecognizedLines, and RecognizedLineCount.
 
 | Parameter | Type |
 |---|---|

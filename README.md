@@ -69,8 +69,8 @@ dependencies:
 | `CancelRecognition` | — | — | Requests cancellation of an in‑progress OCR operation. |
 | `ClearResults` | — | — | Clears stored text, JSON results, counts, and error state. |
 | `ReleaseResources` | — | — | Closes the ML Kit recognizer and releases resources safely. |
-| `SetTextRecognizerOptions` | `mode` (Text) | — | Sets the ML Kit text recognizer mode: `accurate` (more stable line boundaries) or `fast` (faster processing). |
-| `FilterLines` | `minLineLength` (Number), `maxLineLength` (Number), `mergeThreshold` (Number) | — | Filters the most‑recent recognized lines: discards lines shorter than `minLineLength` or longer than `maxLineLength`, and merges lines within `mergeThreshold` pixels. |
+| `SetTextRecognizerOptions` | `mode` (Text) | — | Retained for compatibility. ML Kit Text Recognition v2 (Latin) uses a single default on-device model. |
+| `FilterLines` | `minLineLength` (Number), `maxLineLength` (Number), `mergeThreshold` (Number) | — | Run **after** `OnOCRCompleted`. `minLineLength`/`maxLineLength` are in **characters** (`0` = no limit). `mergeThreshold` is vertical distance in **pixels** to merge lines onto the same row (`0` = no merge). Updates `LastRecognizedText`, `GetRecognizedLines`, and `RecognizedLineCount`. |
 
 ### Events
 
@@ -139,10 +139,14 @@ When Button_SetMode.Click
 
 ### Filtering Lines
 
+Call `FilterLines` **after** `OnOCRCompleted`, then read the updated result from `LastRecognizedText`, `GetRecognizedLines`, or `RecognizedLineCount`.
+
 ```text
-; Remove lines shorter than 20px or longer than 500px, merge lines within 10px
-When Button_FilterLines.Click
-    call GoogleMLKitOCR1.FilterLines(20, 500, 10)
+; Remove lines shorter than 2 characters or longer than 120 characters (0 = no limit),
+; and merge lines whose vertical centers are within 15 pixels onto the same row (0 = no merge).
+When GoogleMLKitOCR1.OnOCRCompleted(fullText, processingTime)
+    call GoogleMLKitOCR1.FilterLines(2, 120, 15)
+    set TextBox_Result.Text to GoogleMLKitOCR1.LastRecognizedText
 ```
 
 ### Handling OCR Events
